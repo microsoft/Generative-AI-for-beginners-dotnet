@@ -19,7 +19,7 @@ services:
       - name: OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT
         value: "false"
     codeConfiguration:
-      dependencyResolution: remote_build
+      dependencyResolution: bundled
       entryPoint: SupportRoutingAgent.dll
       runtime: dotnet_10
     container:
