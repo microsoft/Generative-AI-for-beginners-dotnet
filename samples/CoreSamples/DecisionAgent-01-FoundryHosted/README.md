@@ -65,11 +65,12 @@ control. The project and deployment names below are placeholders.
 
 ## Endpoint and identity map
 
-Keep the four endpoints and identities distinct:
+Keep the project, decision resource, and hosted-agent endpoints distinct:
 
 | Value | Meaning | Used by |
 |---|---|---|
-| `AZURE_AI_PROJECT_ENDPOINT` | Foundry project endpoint used by `azd` to host the agent | Deployment |
+| `AZURE_AI_PROJECT_ENDPOINT` | Foundry project endpoint substituted into `azure.yaml` | Deployment |
+| `FOUNDRY_PROJECT_ENDPOINT` | The same Foundry project endpoint | `azd ai` project context |
 | `DECISION_ENDPOINT` | Resource-root endpoint for native decision inference, such as `https://<resource>.services.ai.azure.com/` | Agent's decision client |
 | `DECISION_DEPLOYMENT` | Name of the existing Microsoft-Decision-1.1 deployment, not a chat model | Agent's decision client |
 | `AGENT_OPENAI_BASE_URL` | OpenAI-compatible base URL for the deployed Hosted Agent | C# caller |
@@ -191,21 +192,27 @@ does not create a Foundry project or configure role assignments.
    azd env new <environment-name>
    azd env set AZURE_SUBSCRIPTION_ID '<subscription-id>'
    azd env set AZURE_LOCATION '<project-resource-location>'
-   azd env set AZURE_AI_PROJECT_ENDPOINT 'https://<project>.services.ai.azure.com/api/projects/<project-name>'
+   $projectEndpoint = 'https://<project>.services.ai.azure.com/api/projects/<project-name>'
+   azd env set AZURE_AI_PROJECT_ENDPOINT $projectEndpoint
+   azd env set FOUNDRY_PROJECT_ENDPOINT $projectEndpoint
    azd env set DECISION_ENDPOINT 'https://<foundry-resource>.services.ai.azure.com/'
    azd env set DECISION_DEPLOYMENT '<existing-decision-deployment>'
    azd env get-values
    azd ai project show
    ```
 
-   Confirm that the project endpoint, native decision resource root, and
-   deployment name are the intended existing values. `.azure` environment data
-   is local and ignored by Git.
+   Confirm that `azd ai project show` resolves the intended project endpoint
+   from the active `azd` environment and that both project endpoint values
+   match. Also confirm the native decision resource root and deployment name.
+   `.azure` environment data is local and ignored by Git.
 
 3. Before deployment, verify the hosted agent identity can call the decision
    deployment at the narrowest supported scope. Do not copy the prototype's
-   broad account-level role assignment as a workaround. Then deploy the code
-   from this directory:
+   broad account-level role assignment as a workaround. The bundled deployment
+   publishes the agent locally for Linux and uploads the output, including
+   `SupportRouting.Contracts.dll`, instead of restoring the service source
+   remotely. The agent's lock file includes `linux-x64` so publishing does not
+   change the locked dependencies. Then deploy the code from this directory:
 
    ```powershell
    azd deploy
