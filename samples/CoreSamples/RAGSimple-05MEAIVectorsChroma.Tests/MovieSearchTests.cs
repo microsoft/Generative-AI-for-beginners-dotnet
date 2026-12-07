@@ -1,7 +1,7 @@
 using ChromaDB.Client;
 using CommunityToolkit.VectorData.Chroma;
-using DotNet.Testcontainers.Builders;
 using Microsoft.Extensions.VectorData;
+using Testcontainers.Chroma;
 
 public sealed class MovieSearchTests
 {
@@ -10,15 +10,10 @@ public sealed class MovieSearchTests
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         var cancellationToken = timeout.Token;
-        await using var container = new ContainerBuilder("chromadb/chroma:1.5.9")
-            .WithPortBinding(8000, assignRandomHostPort: true)
-            .WithWaitStrategy(Wait.ForUnixContainer()
-                .UntilHttpRequestIsSucceeded(request => request
-                    .ForPort(8000).ForPath("/api/v2/heartbeat")))
-            .Build();
+        await using var container = new ChromaBuilder("chromadb/chroma:1.5.9").Build();
         await container.StartAsync(cancellationToken);
 
-        var endpoint = $"http://{container.Hostname}:{container.GetMappedPublicPort(8000)}";
+        var endpoint = container.GetBaseAddress();
         using VectorStoreCollection<string, MovieVectorRecord> movies =
             new ChromaCollection<string, MovieVectorRecord>(
                 new ChromaClient(endpoint), "movies", ownsClient: true);
