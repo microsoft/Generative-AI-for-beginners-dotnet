@@ -25,9 +25,9 @@
       },
       "xunit.runner.visualstudio": {
         "type": "Direct",
-        "requested": "[4.0.1, )",
-        "resolved": "4.0.1",
-        "contentHash": "8CoAaZkniVekR1ycJyxn+hOz+6ZQCDPcoIsIs6ujd4WyFcBMlxGNU15Qb8Uxd4iO4UmOuETb0M6vzBbwX/mfLA=="
+        "requested": "[4.0.2, )",
+        "resolved": "4.0.2",
+        "contentHash": "zRaPcOvd5MTEJlYqRVf4J3zgr2yNL/QDUV13hNJAumjHOwEXvAnSBqSoWTkILdFXbWyQ+VJki7eTWoLJwv5AhQ=="
       },
       "Azure.AI.AgentServer.Core": {
         "type": "Transitive",
@@ -127,19 +127,19 @@
       },
       "ElBruno.AI.Decisions": {
         "type": "Transitive",
-        "resolved": "0.8.0",
-        "contentHash": "06E9P8XsULpg0RwF0dE0E5H0tYDSxc54OVcL6W15xpeIIvqiNn1bnVX7PSsXlyVXOxo93zz2uYauYo7/3yyHnw==",
+        "resolved": "0.10.0",
+        "contentHash": "M50bD4reh6LbDWMXLUCBV8N6rJmH/Kuti+lwUQG0ORAayASFLeQUNG2yjW7tGbBpysRbwaY4+th9UdJJZLPJFQ==",
         "dependencies": {
-          "Microsoft.Extensions.AI.Abstractions": "10.10.0"
+          "Microsoft.Extensions.AI.Abstractions": "11.0.0"
         }
       },
       "ElBruno.AI.Decisions.Foundry": {
         "type": "Transitive",
-        "resolved": "0.8.0",
-        "contentHash": "Wjl/rZaoYyBBPz4DN71PtGRdA7fxMvOZ/C0CnSos/TWx6lYBV7FWGAdqndkWd8mqxG/44Xfj60OzB9ip+5eyaw==",
+        "resolved": "0.10.0",
+        "contentHash": "JBo/Crk65563wzp/8sjQ8Qi/+duOhBifN8VQHeHB6OP3m7UyTGjOETvERdCE1fwIU4dawy86codrd7hst9QsNA==",
         "dependencies": {
-          "Azure.Identity": "1.17.0",
-          "ElBruno.AI.Decisions": "0.8.0"
+          "Azure.Identity": "1.21.0",
+          "ElBruno.AI.Decisions": "0.10.0"
         }
       },
       "Google.Protobuf": {
@@ -246,8 +246,8 @@
       },
       "Microsoft.Extensions.AI.Abstractions": {
         "type": "Transitive",
-        "resolved": "10.11.0",
-        "contentHash": "h4DX/TdJU4fk1GGaf19n6Kujkj6VXbGeL4UEOsQ8+ZJC5fVApPauokCtvBP684BYbczUYZQNfo1mbmyHG4WVSg=="
+        "resolved": "11.0.0",
+        "contentHash": "UYZTudmTrGykWIRzcO/TKauTx/+L/h4MYpUBODCG7aIybRVkv2y6uhVwG6UHRS6uTzRqg0K8IJprC9/QhMZGsw=="
       },
       "Microsoft.Extensions.AI.Evaluation": {
         "type": "Transitive",
@@ -517,7 +517,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.21.0, )",
-          "ElBruno.AI.Decisions.Foundry": "[0.8.0, )",
+          "ElBruno.AI.Decisions.Foundry": "[0.10.0, )",
           "Microsoft.Agents.AI.Foundry.Hosting": "[1.28.0-preview.261106.1, )",
           "SupportRouting.Contracts": "[1.0.0, )"
         }
