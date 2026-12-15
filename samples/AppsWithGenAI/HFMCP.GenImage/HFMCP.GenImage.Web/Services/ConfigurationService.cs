@@ -8,12 +8,14 @@ public class AIConfigurationService : IAIConfigurationService
 {
     private readonly IDataProtector _protector;
     private readonly ILogger<AIConfigurationService> _logger;
+    private readonly AIProviderEndpoints _endpoints;
     private const string ConfigurationKey = "AIConfiguration";
 
-    public AIConfigurationService(IDataProtectionProvider dataProtectionProvider, ILogger<AIConfigurationService> logger)
+    public AIConfigurationService(IDataProtectionProvider dataProtectionProvider, ILogger<AIConfigurationService> logger, AIProviderEndpoints endpoints)
     {
         _protector = dataProtectionProvider.CreateProtector("HFMCP.GenImage.AIConfiguration");
         _logger = logger;
+        _endpoints = endpoints;
     }
 
     public Task<AIConfiguration> GetConfigurationAsync()
@@ -67,7 +69,7 @@ public class AIConfigurationService : IAIConfigurationService
         var config = await GetConfigurationAsync();
         // Hugging Face token is required, plus Azure OpenAI
         var hasHuggingFace = !string.IsNullOrEmpty(config.HuggingFaceToken);
-        var hasAzureOpenAI = !string.IsNullOrEmpty(config.AzureOpenAIEndpoint) && !string.IsNullOrEmpty(config.AzureOpenAIApiKey);
+        var hasAzureOpenAI = _endpoints.AzureOpenAI is not null && !string.IsNullOrEmpty(config.AzureOpenAIApiKey);
 
         return hasHuggingFace && hasAzureOpenAI;
     }

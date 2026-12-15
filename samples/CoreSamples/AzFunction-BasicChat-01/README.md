@@ -187,7 +187,9 @@ After deployment, append `/api/chat` to the `SERVICE_API_URI` output and send th
 azd down --purge
 ```
 
-The `predown` hook first removes the Function identity's role assignment from the existing Foundry account. `azd` then deletes the Function resources created by the sample. It does not delete the existing Foundry account or model deployment.
+The `predown` hook first removes the Function identity's **Cognitive Services OpenAI User** role assignment at the exact Foundry account scope. `azd` then deletes the Function resources created by the sample. It does not delete the existing Foundry account or model deployment.
+
+The cleanup hook uses the `MANAGED_IDENTITY_NAME` deployment output when available. If it finds more than one sample identity and the output is missing, restore the name from the intended deployment before retrying. For this sample's cleanup hook, use resource group names that start with a letter, digit, or underscore and contain only letters, digits, underscores, periods, and hyphens, with no trailing period.
 
 ## API behavior
 

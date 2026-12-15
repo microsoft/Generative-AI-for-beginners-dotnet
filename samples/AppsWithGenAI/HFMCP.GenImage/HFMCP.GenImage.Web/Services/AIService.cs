@@ -3,23 +3,26 @@ using Microsoft.Extensions.AI;
 using ModelContextProtocol.Client;
 using Azure.AI.OpenAI;
 using System.ClientModel;
+using System.ClientModel.Primitives;
 using System.Text;
 using System.Text.Json;
 
 namespace HFMCP.GenImage.Web.Services;
 
-public class AIService : IAIService
+public class AIService : IAIService, IAsyncDisposable
 {
     private readonly IAIConfigurationService _configurationService;
     private readonly ILogger<AIService> _logger;
     private readonly HttpClient _httpClient;
+    private readonly AIProviderEndpoints _endpoints;
     private McpClient? _mcpClient;
 
-    public AIService(IAIConfigurationService configurationService, ILogger<AIService> logger, HttpClient httpClient)
+    public AIService(IAIConfigurationService configurationService, ILogger<AIService> logger, HttpClient httpClient, AIProviderEndpoints endpoints)
     {
         _configurationService = configurationService;
         _logger = logger;
         _httpClient = httpClient;
+        _endpoints = endpoints;
     }
 
     public async Task<bool> IsConfiguredAsync()
@@ -42,14 +45,12 @@ public class AIService : IAIService
                 };
             }
 
-            // Check if at least one AI provider is configured for chat
-            if (string.IsNullOrEmpty(config.GitHubToken) &&
-                (string.IsNullOrEmpty(config.AzureOpenAIEndpoint) || string.IsNullOrEmpty(config.AzureOpenAIApiKey)))
+            if (_endpoints.AzureOpenAI is not { } endpoint || string.IsNullOrEmpty(config.AzureOpenAIApiKey))
             {
                 return new AIResponse
                 {
                     IsError = true,
-                    ErrorMessage = "Please configure Azure OpenAI credentials for chat functionality."
+                    ErrorMessage = "Set AIProviders__AzureOpenAIEndpoint on the server and enter the Azure OpenAI API key in Settings."
                 };
             }
 
@@ -60,7 +61,7 @@ public class AIService : IAIService
             var tools = await GetMCPToolsAsync();
 
             // Get the appropriate chat client
-            IChatClient chatClient = await GetChatClientAsync(config);
+            using IChatClient chatClient = CreateAzureOpenAIChatClient(endpoint, config.AzureOpenAIApiKey, config.ModelName);
 
             // Create chat options with MCP tools
             var chatOptions = new ChatOptions
@@ -88,7 +89,7 @@ public class AIService : IAIService
             return new AIResponse
             {
                 IsError = true,
-                ErrorMessage = $"An error occurred: {ex.Message}"
+                ErrorMessage = "The AI request failed. Check the provider configuration and server logs."
             };
         }
     }
@@ -99,18 +100,7 @@ public class AIService : IAIService
 
         try
         {
-            var hfHeaders = new Dictionary<string, string>
-            {
-                { "Authorization", $"Bearer {config.HuggingFaceToken}" }
-            };
-
-            var clientTransport = new HttpClientTransport(
-                new HttpClientTransportOptions
-                {
-                    Name = "HF Server",
-                    Endpoint = new Uri(config.HuggingFaceMCPServer),
-                    AdditionalHeaders = hfHeaders
-                });
+            var clientTransport = AIProviderEndpoints.CreateHuggingFaceTransport(_httpClient, config.HuggingFaceToken);
 
             _mcpClient = await McpClient.CreateAsync(clientTransport);
             _logger.LogInformation("MCP client initialized successfully");
@@ -139,31 +129,31 @@ public class AIService : IAIService
         }
     }
 
-    private async Task<IChatClient> GetChatClientAsync(AIConfiguration config)
+    private IChatClient CreateAzureOpenAIChatClient(Uri endpoint, string apiKey, string modelName)
     {
-        if (!string.IsNullOrEmpty(config.AzureOpenAIEndpoint) && !string.IsNullOrEmpty(config.AzureOpenAIApiKey))
+        var azureClient = new AzureOpenAIClient(endpoint, new ApiKeyCredential(apiKey), new AzureOpenAIClientOptions
         {
-            return await CreateAzureOpenAIChatClientAsync(config);
-        }
-
-        throw new InvalidOperationException("No configured AI provider available for chat. Please configure Azure OpenAI endpoint and API key.");
-    }
-
-    private Task<IChatClient> CreateAzureOpenAIChatClientAsync(AIConfiguration config)
-    {
-        var endpoint = config.AzureOpenAIEndpoint?.TrimEnd('/') ?? "";
-        var apiKey = new ApiKeyCredential(config.AzureOpenAIApiKey ?? "");
-
-        var azureClient = new AzureOpenAIClient(new Uri(endpoint), apiKey);
-        var chatClient = azureClient.GetChatClient(config.ModelName);
-
-        // Use the extension method like in the sample
-        var client = chatClient.AsIChatClient()
+            Transport = new HttpClientPipelineTransport(_httpClient)
+        });
+        return azureClient.GetChatClient(modelName).AsIChatClient()
             .AsBuilder()
             .UseFunctionInvocation()
             .Build();
+    }
 
-        return Task.FromResult(client);
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_mcpClient is not null)
+            {
+                await _mcpClient.DisposeAsync();
+            }
+        }
+        finally
+        {
+            _httpClient.Dispose();
+        }
     }
 
     private List<string> ExtractImageUrls(string responseText)
