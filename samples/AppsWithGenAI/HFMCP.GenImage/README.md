@@ -21,8 +21,8 @@
 ## Requirements
 
 - [.NET 11.0 or newer](https://dotnet.microsoft.com/download/)
-- GitHub Personal Access Token with Models API access
-- [Hugging Face Access Token](https://huggingface.co/docs/hub/security-tokens) (optional for image generation)
+- An Azure OpenAI resource endpoint, API key, and chat model deployment that supports tool calling
+- [Hugging Face Access Token](https://huggingface.co/docs/hub/security-tokens)
 - Visual Studio 2022 or VS Code with C# extension
 
 ## Setup
@@ -41,10 +41,16 @@ dotnet restore
 dotnet build
 ```
 
-### 3. Run the application
+### 3. Configure the Azure OpenAI endpoint and run the application
 
-```bash
-dotnet run 
+Set `AIProviders:AzureOpenAIEndpoint` in the web project's server configuration, or set
+`AIProviders__AzureOpenAIEndpoint` in the web process environment. Use the resource's HTTPS base
+URL (for example, `https://your-resource.openai.azure.com/`), not a deployment or API path.
+In PowerShell, set the variable before starting the AppHost:
+
+```powershell
+$env:AIProviders__AzureOpenAIEndpoint = "https://your-resource.openai.azure.com/"
+dotnet run
 ```
 
 The Aspire dashboard and web application will be available at the URLs shown in the console output (e.g., `https://localhost:17147`).
@@ -53,15 +59,14 @@ The Aspire dashboard and web application will be available at the URLs shown in 
 
 1. Open the web application and go to the **Settings** page.
 1. Enter your **Hugging Face Access Token**.
-1. Enter your **GitHub Personal Access Token**.
-1. Select your preferred AI model (default: gpt-4-1-mini).
+1. Enter your **Azure OpenAI API key**.
+1. Enter the name of your **Azure OpenAI model deployment**.
 1. Save the configuration.
 
-#### Getting a GitHub Token
-
-1. Go to [GitHub Personal Access Tokens](https://github.com/settings/personal-access-tokens/new)
-2. Create a new token with Models API access
-3. Copy the token and paste it in the Settings page
+Previously saved endpoint URLs are ignored. If you previously entered an Azure OpenAI
+endpoint in the browser, set it in server configuration and restart the app. Hugging Face
+requests always use the [official MCP endpoint](https://huggingface.co/mcp); the sample
+does not support custom Hugging Face MCP endpoints. Neither provider follows HTTP redirects.
 
 ---
 
@@ -71,12 +76,10 @@ The Aspire dashboard and web application will be available at the URLs shown in 
 
 - Type your message and press **Enter** to chat with the AI
 - Go to **Settings** to change model or token
-- All configuration is stored securely
+- Provider endpoints are controlled by the server, not the Settings page
 
 **Supported Models:**
 
-- GPT-4.1-mini (recommended)
-- Llama 3.2
-- Any model available that supports function calling
+- Azure OpenAI deployments that support function calling
 
 You can switch models at any time from the Settings page.

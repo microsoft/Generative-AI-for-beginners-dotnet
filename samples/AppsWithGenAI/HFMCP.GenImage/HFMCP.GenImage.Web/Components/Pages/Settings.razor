@@ -1,6 +1,7 @@
 @page "/settings"
 @using System.ComponentModel.DataAnnotations
 @inject IAIConfigurationService ConfigurationService
+@inject AIProviderEndpoints Endpoints
 @inject IJSRuntime JSRuntime
 @rendermode InteractiveServer
 
@@ -79,17 +80,7 @@
                                     </div>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label for="hfMCPServer" class="form-label">
-                                        Hugging Face MCP Server
-                                        <i class="bi bi-info-circle" data-bs-toggle="tooltip"
-                                            title="The Model Context Protocol server endpoint for Hugging Face"></i>
-                                    </label>
-                                    <InputText @bind-Value="configuration.HuggingFaceMCPServer" class="form-control"
-                                        id="hfMCPServer" placeholder="https://huggingface.co/mcp" />
-                                    <div class="form-text">MCP server endpoint for Hugging Face tools (default:
-                                        https://huggingface.co/mcp)</div>
-                                </div>
+                                <div class="form-text">This sample uses the official Hugging Face MCP endpoint.</div>
                             </div>
                         </div>
 
@@ -112,18 +103,16 @@
                             </div>
                         </div>
 
-                        <!-- Azure OpenAI Configuration (Optional) -->
+                        <!-- Azure OpenAI Configuration -->
                         <div class="card mb-4">
                             <div class="card-header bg-light d-flex justify-content-between align-items-center">
                                 <div>
                                     <h5 class="mb-0">
-                                        <i class="bi bi-cloud"></i> Azure OpenAI (Optional)
-                                        <span class="badge bg-secondary ms-2">Future Feature</span>
+                                        <i class="bi bi-cloud"></i> Azure OpenAI
                                     </h5>
-                                    <small class="text-muted">Alternative AI provider</small>
+                                    <small class="text-muted">Chat provider</small>
                                 </div>
-                                @if (!string.IsNullOrEmpty(configuration.AzureOpenAIEndpoint) &&
-                                                                !string.IsNullOrEmpty(configuration.AzureOpenAIApiKey))
+                                @if (Endpoints.AzureOpenAI is not null && !string.IsNullOrEmpty(configuration.AzureOpenAIApiKey))
                                 {
                                     <span class="badge bg-success">
                                         <i class="bi bi-check-circle"></i> Configured
@@ -131,12 +120,10 @@
                                 }
                             </div>
                             <div class="card-body">
-                                <div class="mb-3">
-                                    <label for="azureEndpoint" class="form-label">Azure OpenAI Endpoint</label>
-                                    <InputText @bind-Value="configuration.AzureOpenAIEndpoint" class="form-control"
-                                        id="azureEndpoint" placeholder="https://your-resource.openai.azure.com/" />
-                                    <div class="form-text">Your Azure OpenAI service endpoint URL</div>
-                                </div>
+                                @if (Endpoints.AzureOpenAI is null)
+                                {
+                                    <p class="form-text">Set <code>AIProviders__AzureOpenAIEndpoint</code> on the web server to enable chat.</p>
+                                }
 
                                 <div class="mb-3">
                                     <label for="azureApiKey" class="form-label">Azure OpenAI API Key</label>

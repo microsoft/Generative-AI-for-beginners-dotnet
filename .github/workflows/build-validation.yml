@@ -88,6 +88,12 @@ jobs:
     - name: Run tests for ${{ matrix.solution.name }}
       if: matrix.solution.name == 'Core Samples'
       run: dotnet test "samples/CoreSamples/AzFunction-BasicChat-01/AzFunction-BasicChat-01.Tests/AzFunction-BasicChat-01.Tests.csproj" --no-build --configuration Release --verbosity minimal
+    - name: Test Foundry role cleanup with a stub CLI
+      if: matrix.solution.name == 'Core Samples'
+      run: python3 samples/CoreSamples/AzFunction-BasicChat-01/infra/scripts/test-remove-foundry-role.py
+    - name: Test GenImage provider endpoints offline
+      if: matrix.solution.name == 'HFMCP GenImage App'
+      run: dotnet test "samples/AppsWithGenAI/HFMCP.GenImage/HFMCP.GenImage.Tests/HFMCP.GenImage.Tests.csproj" --no-build --configuration Release --verbosity minimal
     - name: Test Chroma movie retrieval in Docker
       if: matrix.solution.name == 'Core Samples'
       timeout-minutes: 5

@@ -15,9 +15,12 @@ builder.Services.AddRazorComponents()
 builder.Services.AddDataProtection();
 
 // Register AI services
+builder.Services.AddSingleton(new AIProviderEndpoints(builder.Configuration[AIProviderEndpoints.AzureConfigurationKey]));
 builder.Services.AddScoped<IAIConfigurationService, AIConfigurationService>();
 builder.Services.AddScoped<IMCPService, MCPService>();
-builder.Services.AddHttpClient<IAIService, AIService>();
+builder.Services.AddHttpClient(AIProviderEndpoints.HttpClientName)
+    .ConfigurePrimaryHttpMessageHandler(AIProviderEndpoints.CreateHttpHandler)
+    .AddTypedClient<IAIService, AIService>();
 
 var app = builder.Build();
 

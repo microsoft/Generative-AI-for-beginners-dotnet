@@ -8,16 +8,18 @@ public interface IMCPService
     Task<bool> IsHuggingFaceConfiguredAsync();
 }
 
-public class MCPService : IMCPService
+public class MCPService : IMCPService, IAsyncDisposable
 {
     private readonly IAIConfigurationService _configurationService;
     private readonly ILogger<MCPService> _logger;
+    private readonly HttpClient _httpClient;
     private McpClient? _mcpClient;
 
-    public MCPService(IAIConfigurationService configurationService, ILogger<MCPService> logger)
+    public MCPService(IAIConfigurationService configurationService, ILogger<MCPService> logger, IHttpClientFactory httpClientFactory)
     {
         _configurationService = configurationService;
         _logger = logger;
+        _httpClient = httpClientFactory.CreateClient(AIProviderEndpoints.HttpClientName);
     }
 
     public async Task<bool> IsHuggingFaceConfiguredAsync()
@@ -40,19 +42,7 @@ public class MCPService : IMCPService
             // Initialize MCP client if not already done
             if (_mcpClient == null)
             {
-                var hfHeaders = new Dictionary<string, string>
-                {
-                    { "Authorization", $"Bearer {config.HuggingFaceToken}" }
-                };
-
-                var clientTransport = new HttpClientTransport(
-                    new HttpClientTransportOptions
-                    {
-                        Name = "HF Server",
-                        Endpoint = new Uri(config.HuggingFaceMCPServer),
-                        AdditionalHeaders = hfHeaders
-                    });
-
+                var clientTransport = AIProviderEndpoints.CreateHuggingFaceTransport(_httpClient, config.HuggingFaceToken);
                 _mcpClient = await McpClient.CreateAsync(clientTransport);
             }
 
@@ -64,6 +54,21 @@ public class MCPService : IMCPService
         {
             _logger.LogError(ex, "Error getting Hugging Face MCP tools");
             return new List<McpClientTool>();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_mcpClient is not null)
+            {
+                await _mcpClient.DisposeAsync();
+            }
+        }
+        finally
+        {
+            _httpClient.Dispose();
         }
     }
 }
