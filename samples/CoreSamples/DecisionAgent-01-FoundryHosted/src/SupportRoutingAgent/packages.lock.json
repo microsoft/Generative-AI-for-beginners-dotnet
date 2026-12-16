@@ -13,12 +13,12 @@
       },
       "ElBruno.AI.Decisions.Foundry": {
         "type": "Direct",
-        "requested": "[0.8.0, )",
-        "resolved": "0.8.0",
-        "contentHash": "Wjl/rZaoYyBBPz4DN71PtGRdA7fxMvOZ/C0CnSos/TWx6lYBV7FWGAdqndkWd8mqxG/44Xfj60OzB9ip+5eyaw==",
+        "requested": "[0.12.0, )",
+        "resolved": "0.12.0",
+        "contentHash": "lXAJBpe74FORXVumXeMac+hI3AOTEkP7CBlUt6UTI8CGiCLzpct0W7WOQaYHFXYzT3G5zt0U/bnGv2K7w88u3Q==",
         "dependencies": {
-          "Azure.Identity": "1.17.0",
-          "ElBruno.AI.Decisions": "0.8.0"
+          "Azure.Identity": "1.21.0",
+          "ElBruno.AI.Decisions": "0.12.0"
         }
       },
       "Microsoft.Agents.AI.Foundry.Hosting": {
@@ -129,10 +129,10 @@
       },
       "ElBruno.AI.Decisions": {
         "type": "Transitive",
-        "resolved": "0.8.0",
-        "contentHash": "06E9P8XsULpg0RwF0dE0E5H0tYDSxc54OVcL6W15xpeIIvqiNn1bnVX7PSsXlyVXOxo93zz2uYauYo7/3yyHnw==",
+        "resolved": "0.12.0",
+        "contentHash": "Zw7FJxYDS9GbB/57Tbvrpus2JG1q282MoMRT8+oy7rQt4jDgZF45aB+l1M/gDuCJ35+hrO0/FDGOLzzJzR1J3Q==",
         "dependencies": {
-          "Microsoft.Extensions.AI.Abstractions": "10.10.0"
+          "Microsoft.Extensions.AI.Abstractions": "11.1.0"
         }
       },
       "Google.Protobuf": {
@@ -217,8 +217,8 @@
       },
       "Microsoft.Extensions.AI.Abstractions": {
         "type": "Transitive",
-        "resolved": "10.11.0",
-        "contentHash": "h4DX/TdJU4fk1GGaf19n6Kujkj6VXbGeL4UEOsQ8+ZJC5fVApPauokCtvBP684BYbczUYZQNfo1mbmyHG4WVSg=="
+        "resolved": "11.1.0",
+        "contentHash": "LM+MEQoOk7r+QPXSWPePg6WY9qYKLa2kDyzsV6lkpoMCSifrrO5+XlqFmOPKRnqRQKjssVznBtRc2KkAC9U23A=="
       },
       "Microsoft.Extensions.AI.Evaluation": {
         "type": "Transitive",

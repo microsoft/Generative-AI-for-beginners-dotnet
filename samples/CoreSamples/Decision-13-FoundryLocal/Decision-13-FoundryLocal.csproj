@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ElBruno.AI.Decisions.Foundry.Local" Version="0.10.0" />
+    <PackageReference Include="ElBruno.AI.Decisions.Foundry.Local" Version="0.12.0" />
   </ItemGroup>
 </Project>
