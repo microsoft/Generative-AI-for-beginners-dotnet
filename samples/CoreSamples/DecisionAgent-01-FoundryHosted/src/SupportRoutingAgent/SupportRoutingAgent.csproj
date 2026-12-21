@@ -7,9 +7,14 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Azure.AI.Projects" Version="3.1.0" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="ElBruno.AI.Decisions.Foundry" Version="0.8.0" />
+    <PackageReference Include="ElBruno.AI.Decisions.Foundry" Version="0.12.0" />
     <PackageReference Include="Microsoft.Agents.AI.Foundry.Hosting" Version="1.28.0-preview.261106.1" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.VectorData.Abstractions" Version="11.1.0" />
+    <PackageReference Include="ModelContextProtocol" Version="2.5.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SupportRouting.Contracts\SupportRouting.Contracts.csproj" />
