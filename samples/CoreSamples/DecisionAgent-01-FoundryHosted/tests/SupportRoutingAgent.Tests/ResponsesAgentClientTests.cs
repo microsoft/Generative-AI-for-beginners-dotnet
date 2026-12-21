@@ -6,6 +6,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Azure.Core;
+using SupportRouting;
 using SupportRoutingCaller;
 using Xunit;
 
@@ -47,7 +48,8 @@ public sealed class ResponsesAgentClientTests
         Assert.Equal("synthetic duplicate charge", request.RootElement.GetProperty("input").GetString());
         Assert.False(request.RootElement.GetProperty("stream").GetBoolean());
         Assert.False(request.RootElement.GetProperty("store").GetBoolean());
-        Assert.Equal("billing", result.Team);
+        Assert.Equal(SupportTeam.Billing, result.Team);
+        Assert.Equal(.1, result.Probabilities[SupportTeam.ManualReview]);
         Assert.Equal(.61, result.Confidence);
         Assert.Equal(0, result.Usage!.OutputTokens);
         Assert.Null(result.Usage.TotalTokens);

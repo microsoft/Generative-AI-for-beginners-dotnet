@@ -3,7 +3,7 @@
  * The fixture verifies the public contract and the input, cancellation, and failure boundaries.
  */
 using System.Text.Json;
-using ElBruno.AI.Decisions;
+using DecisionException = ElBruno.AI.Decisions.DecisionException;
 using Microsoft.Extensions.AI;
 using SupportRouting;
 using Xunit;
@@ -35,17 +35,29 @@ public sealed class AgentTests
         Assert.Equal(12, usage.GetProperty("inputTokens").GetInt64());
         Assert.Equal(0, usage.GetProperty("outputTokens").GetInt64());
         Assert.Equal(JsonValueKind.Null, usage.GetProperty("totalTokens").ValueKind);
+        Assert.Equal(3, usage.GetProperty("reasoningTokens").GetInt64());
+        Assert.Equal(2, usage.GetProperty("cachedTokens").GetInt64());
+        var decision = json.RootElement.Deserialize<RoutingDecision>(SupportRoutingAgent.JsonOptions)!;
+        Assert.Equal(.7, decision.Probabilities[decision.Team]);
         Assert.Equal(1, fixture.Calls);
     }
 
     [Fact]
-    public async Task MissingUsageRemainsNull()
+    public async Task MissingUsageAndConfidenceRemainNull()
     {
-        var response = await new SupportRoutingAgent(new FixtureClient { IncludeUsage = false })
+        var response = await new SupportRoutingAgent(new FixtureClient { IncludeMetadata = false })
             .RunAsync("synthetic ticket");
 
         using var json = JsonDocument.Parse(response.Messages.Single().Text!);
         Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("usage").ValueKind);
+        Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("confidence").ValueKind);
+    }
+
+    [Fact]
+    public async Task UnansweredChoiceIsNotManualReview()
+    {
+        await Assert.ThrowsAsync<DecisionUnansweredException>(() =>
+            new SupportRoutingAgent(new FixtureClient { Unanswered = true }).RunAsync("ticket"));
     }
 
     [Fact]
@@ -151,41 +163,40 @@ internal sealed class FixtureClient(string route = "billing") : IDecisionClient
     public int Calls { get; private set; }
     public List<string> Inputs { get; } = [];
     public Exception? Failure { get; init; }
-    public bool IncludeUsage { get; init; } = true;
+    public bool IncludeMetadata { get; init; } = true;
+    public bool Unanswered { get; init; }
 
-    public Task<ChoiceDecision> ChooseAsync(
-        string input,
-        string instructions,
-        IReadOnlyDictionary<string, string?> options,
+    public Task<DecisionResponse> GetDecisionAsync(
+        DecisionRequest request,
+        DecisionOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Calls++;
-        Inputs.Add(input);
+        Inputs.Add(request.State!.Value.GetString()!);
 
         if (Failure is not null)
         {
-            return Task.FromException<ChoiceDecision>(Failure);
+            return Task.FromException<DecisionResponse>(Failure);
         }
 
-        var usage = IncludeUsage ? new DecisionUsage(inputTokens: 12, outputTokens: 0) : null;
-        return Task.FromResult(new ChoiceDecision(
-            route,
-            options.Keys.ToDictionary(key => key, key => key == route ? .7 : .1),
-            .61,
-            usage));
+        var question = Assert.IsType<ChoiceDecisionQuestion>(Assert.Single(request.Questions));
+        DecisionAnswer answer = Unanswered
+            ? new UnansweredDecisionAnswer(question.Id, question.Kind)
+            : new ChoiceDecisionAnswer(question.Id, route,
+                [.. question.Candidates.Select(c => new DecisionProbability(c.Id, c.Id == route ? .7 : .1))])
+            {
+                AdditionalProperties = IncludeMetadata ? new() { ["confidence"] = .61 } : null
+            };
+        return Task.FromResult(new DecisionResponse([answer])
+        {
+            Usage = IncludeMetadata ? new UsageDetails
+            {
+                InputTokenCount = 12, OutputTokenCount = 0, ReasoningTokenCount = 3, CachedInputTokenCount = 2
+            } : null
+        });
     }
 
-    public Task<ScoreDecision> ScoreAsync(
-        string input,
-        string instructions,
-        IReadOnlyList<string> rubric,
-        CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("This routing agent only uses Choice.");
-
-    public Task<AssessmentDecision> AssessAsync(
-        string input,
-        string proposition,
-        CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("This routing agent only uses Choice.");
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+    public void Dispose() { }
 }

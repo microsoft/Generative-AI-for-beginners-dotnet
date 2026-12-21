@@ -126,7 +126,7 @@ Explore these samples to see Hosted Agents in action:
 |--------|-------------|
 | [MAF-HostedAgent-01-TimeZone](../samples/MAF/MAF-HostedAgent-01-TimeZone/) | Simple Hosted Agent that provides timezone information |
 | [MAF-HostedAgent-02-MultiAgent](../samples/MAF/MAF-HostedAgent-02-MultiAgent/) | Multi-agent Hosted Agent deployment with specialized roles |
-| [DecisionAgent-01-FoundryHosted](../samples/CoreSamples/DecisionAgent-01-FoundryHosted/) | Decision-powered .NET Hosted Agent that routes synthetic support tickets with Microsoft-Decision-1 |
+| [DecisionAgent-01-FoundryHosted](../samples/CoreSamples/DecisionAgent-01-FoundryHosted/) | Decision-powered .NET Hosted Agent that routes synthetic support tickets with Microsoft-Decision-1.1 |
 
 **Learn more:** [Hosted Agents on Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 

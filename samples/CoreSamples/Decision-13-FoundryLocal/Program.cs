@@ -4,8 +4,10 @@
  * 2. Resolve a model that supports native choice, score, and assessment decisions.
  * 3. Print the typed results and release the model without deleting its cache.
  */
+using ElBruno.AI.Decisions;
 using ElBruno.AI.Decisions.Foundry.Local;
 using Microsoft.AI.Foundry.Local;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
 
 const string defaultModelId = "kev-0.8b";
@@ -32,50 +34,12 @@ try
 {
     // 2. Resolve a cached model whose metadata advertises typed decision support.
     model = await FoundryLocalDecisionModelResolver.ResolveAsync(modelId);
-    var client = new FoundryLocalDecisionClient(model);
+    var provider = new FoundryLocalDecisionClient(model);
+    using var client = provider.AsIDecisionClient(new DecisionClientMetadata("foundry-local", null, modelId));
     using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
 
     // 3. Make three different decisions from the same synthetic support request.
-    const string request = "The kitchen tap is leaking. Please contact me.";
-
-    var route = await client.ChooseAsync(
-        request,
-        "Which team should handle this request?",
-        new Dictionary<string, string?>
-        {
-            ["plumbing"] = "Water leaks and drains",
-            ["electrical"] = "Lights and wiring",
-            ["other"] = "Other problems or unclear requests"
-        },
-        timeout.Token);
-
-    string[] urgencyLevels = ["Routine", "Soon", "Immediate"];
-    var urgency = await client.ScoreAsync(
-        request,
-        "How urgent is this request?",
-        urgencyLevels,
-        timeout.Token);
-
-    var contactRequested = await client.AssessAsync(
-        request,
-        "The customer asks to be contacted.",
-        timeout.Token);
-
-    Console.WriteLine($"Model: {modelId}");
-    Console.WriteLine($"Route: {route.Choice} (confidence: {route.Confidence:P1})");
-    foreach ((string option, double probability) in route.Probabilities)
-    {
-        Console.WriteLine($"  {option}: {probability:P1}");
-    }
-
-    Console.WriteLine($"Urgency score (expected rubric position): {urgency.Score:F2}");
-    for (int level = 0; level < urgency.LevelProbabilities.Count; level++)
-    {
-        Console.WriteLine($"  {urgencyLevels[level]}: {urgency.LevelProbabilities[level]:P1}");
-    }
-
-    Console.WriteLine($"Contact requested probability: {contactRequested.Probability:P1}");
-    Console.WriteLine("Probabilities and confidence are model estimates, not guarantees of correctness.");
+    await MaintenanceRequest.RunAsync(client, timeout.Token);
 }
 finally
 {

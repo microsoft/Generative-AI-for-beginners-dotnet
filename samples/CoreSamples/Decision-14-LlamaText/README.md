@@ -2,6 +2,8 @@
 
 Use the community-maintained [ElBruno.AI.Decisions.Llama](https://www.nuget.org/packages/ElBruno.AI.Decisions.Llama) package to make local text decisions through [Llama App](https://llama.app/docs/decision-models). The sample demonstrates typed choice, score, and assessment results without generating a chat explanation.
 
+`LlamaDecisionClient.AsIDecisionClient()` exposes the experimental `Microsoft.Extensions.AI.IDecisionClient` API (11.1.0, `MEAI001`). The [shared decision code](../DecisionText/MaintenanceRequest.cs) uses one `DecisionDefinition<MaintenanceRequest>` for a choice, an expected score and a binary probability. The provider answers these questions one at a time.
+
 ## Requirements
 
 - .NET 11 SDK and .NET 10 runtime (the project targets .NET 10)

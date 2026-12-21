@@ -25,7 +25,9 @@ public sealed class NativeClientTests
         using var http = new HttpClient(handler);
         using var client = Create(http, credential);
 
-        var result = await client.ChooseAsync("synthetic", "Which team?", SupportRoutingAgent.Routes);
+        using var decisions = client.AsIDecisionClient();
+        var response = await new SupportRoutingAgent(decisions).RunAsync("synthetic");
+        var result = JsonSerializer.Deserialize<RoutingDecision>(response.Messages.Single().Text!, SupportRoutingAgent.JsonOptions)!;
 
         Assert.Equal(
             "https://example.services.ai.azure.com/providers/microsoft/v1/systemone",
@@ -57,8 +59,9 @@ public sealed class NativeClientTests
         using var http = new HttpClient(handler);
         using var client = Create(http, new FixtureCredential());
 
+        using var decisions = client.AsIDecisionClient();
         var error = await Assert.ThrowsAsync<DecisionException>(() =>
-            client.ChooseAsync("synthetic", "Which team?", SupportRoutingAgent.Routes));
+            new SupportRoutingAgent(decisions).RunAsync("synthetic"));
 
         Assert.Equal(status, error.StatusCode);
     }
@@ -70,8 +73,9 @@ public sealed class NativeClientTests
         using var http = new HttpClient(handler);
         using var client = Create(http, new FixtureCredential());
 
+        using var decisions = client.AsIDecisionClient();
         await Assert.ThrowsAsync<DecisionException>(() =>
-            client.ChooseAsync("synthetic", "Which team?", SupportRoutingAgent.Routes));
+            new SupportRoutingAgent(decisions).RunAsync("synthetic"));
     }
 
     private static FoundryDecisionClient Create(HttpClient http, TokenCredential credential) =>

@@ -51,12 +51,15 @@ public sealed class HostTests
         Assert.Equal(1, fixture.Calls);
     }
 
-    [Fact]
-    public async Task FailedModelProducesFailedSseNotRoutingFallback()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FailedModelProducesFailedSseNotRoutingFallback(bool unanswered)
     {
         await using var app = await Start(new FixtureClient
         {
-            Failure = new DecisionException("Synthetic failure")
+            Unanswered = unanswered,
+            Failure = unanswered ? null : new DecisionException("Synthetic failure")
         });
         using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
         using var response = await http.PostAsJsonAsync(

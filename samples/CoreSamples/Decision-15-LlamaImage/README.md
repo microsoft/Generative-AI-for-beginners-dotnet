@@ -2,6 +2,8 @@
 
 Use the community-maintained [ElBruno.AI.Decisions.Llama](https://www.nuget.org/packages/ElBruno.AI.Decisions.Llama) package to send a local image to a vision-capable decision model in [Llama App](https://llama.app/docs/decision-models). The model returns a typed choice and probabilities, not a generated image description.
 
+The [application](./Program.cs) passes the image as `DataContent` to the experimental `Microsoft.Extensions.AI.IDecisionClient` API (11.1.0, `MEAI001`). The packaged `AsIDecisionClient()` adapter in 0.12.0 only accepts text. The sample's [image provider](./LlamaImageDecisionClient.cs) translates one image and one choice question to the Llama App format and maps the answer back to MEAI.
+
 ## Requirements
 
 - .NET 11 SDK and .NET 10 runtime (the project targets .NET 10)

@@ -6,18 +6,20 @@ Microsoft Agent Framework `AIAgent` calls the model through the native
 SystemOne endpoint and returns a typed result through the Foundry Responses
 protocol. No chat model is used to make or explain the routing decision.
 
-The native decision client is the community-maintained
+The agent uses the experimental `Microsoft.Extensions.AI.IDecisionClient`
+API (11.1.0, `MEAI001`). The community-maintained
 [`ElBruno.AI.Decisions.Foundry`](https://www.nuget.org/packages/ElBruno.AI.Decisions.Foundry)
-package. `IDecisionClient` and `ChooseAsync` are not official
-Microsoft.Extensions.AI APIs. The package is isolated behind the agent, and the
-public `RoutingDecision` contract is kept in its own project.
+package (0.12.0) supplies the System One provider. [Program.cs](./src/SupportRoutingAgent/Program.cs)
+wraps it with `AsIDecisionClient`. Keep the Foundry resource root as the endpoint:
+Microsoft-Decision-1.1 uses `/providers/microsoft/v1/systemone`, not OpenAI Decisions.
 
 ## What this sample demonstrates
 
 - One `AIAgent` implementation runs locally and as a Foundry Hosted Agent.
 - A bounded choice decision routes a ticket to `billing`, `technical-support`,
   `account-access`, or `manual-review`.
-- The result keeps provider confidence separate from each option's probability.
+- The result keeps optional System One confidence (`AdditionalProperties["confidence"]`)
+  separate from each option's probability. Missing confidence remains `null`.
 - Usage is optional: missing usage remains `null`, while reported zero remains
   `0`.
 - The answer is a deterministic confirmation suggestion, not generated
@@ -286,16 +288,15 @@ and trace views with synthetic data, redacting tokens and personal identifiers.
 If Foundry does not expose a native decision-model span, document the supported
 instrumentation and capture the actual available view instead.
 
-## Decision API evolution
+## How the decision works
 
-This sample intentionally keeps the community decision client behind
-`IDecisionClient` and keeps the result contract independent of that package.
-The experimental proposals for provider-neutral decision abstractions and
-interoperability are [dotnet/extensions#7795](https://github.com/dotnet/extensions/pull/7795)
-and [dotnet/extensions#7796](https://github.com/dotnet/extensions/pull/7796).
-They do not establish a release date or provide an official Foundry decision
-provider. Recheck their status before publication; do not depend on unmerged
-APIs.
+The [contract](./src/SupportRouting.Contracts/RoutingDecision.cs) describes the
+four teams and their JSON names. The [agent](./src/SupportRoutingAgent/SupportRoutingAgent.cs)
+creates a reusable `DecisionDefinition<TeamDecision>` with `b.Choice(r => r.Team)`.
+`GetDecisionAsync` binds the selected team to `result.Result.Team`, and
+`result.GetChoiceDistribution(r => r.Team)` returns the probabilities.
+An explicit `manual-review` choice is valid. An unanswered question raises
+`DecisionUnansweredException` and fails the response instead.
 
 See [source attribution and notices](THIRD-PARTY-NOTICES.md) for adapted code
 and dependency notes.

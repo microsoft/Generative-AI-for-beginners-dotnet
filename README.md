@@ -32,6 +32,12 @@ Don't forget to [star (🌟) this repo](https://docs.github.com/en/get-started/e
 
 We're constantly improving this course with the latest AI tools, models, and practical samples:
 
+- **🎯 Decision samples use the official MEAI abstraction (December 2026)**
+
+  Explore the experimental `Microsoft.Extensions.AI.IDecisionClient` API across hosted support routing and local text and image decisions. Community providers connect the samples to Microsoft-Decision-1.1, Foundry Local, and Llama App.
+
+  👉 [Explore all decision model samples](./samples/CoreSamples/DECISION-MODEL-SAMPLES-README.md)
+
 - **🎯 Local decision models: three new samples (November 2026)**
 
   Explore typed decisions with Foundry Local and Llama App, including text classification, scoring, assessments, and image-based choices.
@@ -46,7 +52,7 @@ We're constantly improving this course with the latest AI tools, models, and pra
 
 - **🎯 Decision-powered Hosted Agent: new sample (November 2026)**
 
-  Route synthetic support tickets with a custom **Microsoft Agent Framework** `AIAgent` and the native **Microsoft-Decision-1** endpoint. The sample returns a typed decision through Foundry's Responses protocol, without adding a chat model, and includes offline tests plus a C# caller for a deployed Hosted Agent.
+  Route synthetic support tickets with a custom **Microsoft Agent Framework** `AIAgent` and **Microsoft-Decision-1.1** through Foundry System One. The sample returns a typed decision through Foundry's Responses protocol, without adding a chat model, and includes offline tests plus a C# caller for a deployed Hosted Agent.
 
   👉 [Explore the decision-powered Hosted Agent sample](./samples/CoreSamples/DecisionAgent-01-FoundryHosted/)
 

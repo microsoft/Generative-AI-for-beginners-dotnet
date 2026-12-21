@@ -10,7 +10,7 @@ Three .NET samples demonstrate typed decisions using local models instead of gen
 - [14. Llama App text decisions](../samples/CoreSamples/Decision-14-LlamaText/README.md): classify a support request, score urgency, and assess a proposition.
 - [15. Llama App image decisions](../samples/CoreSamples/Decision-15-LlamaImage/README.md): classify a local image with a vision-capable decision model.
 
-These use the community-maintained [ElBruno.AI.Decisions](https://github.com/elbruno/ElBruno.AI.Decisions?wt.mc_id=dotnet-0000-brunocapuano) provider packages. Models must be installed locally; the Llama App examples also require its running local server. Returned probabilities and confidence are estimates, not guarantees of correctness.
+These use the community-maintained [ElBruno.AI.Decisions](https://github.com/elbruno/ElBruno.AI.Decisions?wt.mc_id=dotnet-0000-brunocapuano) provider packages. The samples were updated in December to use the experimental Microsoft.Extensions.AI `IDecisionClient` abstraction. Models must be installed locally; the Llama App examples also require its running local server. Returned probabilities and confidence are estimates, not guarantees of correctness.
 
 📚 [Decision model sample guide](../samples/CoreSamples/DECISION-MODEL-SAMPLES-README.md)
 
@@ -38,7 +38,7 @@ A new sample demonstrates movie search with **Milvus**, an open-source vector da
 ## 🎯 Decision-powered Hosted Agent (November 2026)
 
 A new .NET sample demonstrates a custom Microsoft Agent Framework `AIAgent`
-that calls **Microsoft-Decision-1** through Foundry's native decision endpoint
+that calls **Microsoft-Decision-1.1** through Foundry's System One endpoint
 and exposes a typed result through the Responses protocol. No chat model is
 used to make the routing decision.
 
@@ -49,7 +49,7 @@ used to make the routing decision.
 - **Hosted and local paths:** the same agent implementation runs locally and as a .NET Foundry Hosted Agent.
 - **Remote C# caller:** checks the final Responses status before deserializing the typed decision.
 - **Offline tests:** cover validation, native request/authentication, usage semantics, provider failures, cancellation, and Responses handling without Azure credentials.
-- **Community dependency:** the current Foundry decision client is `ElBruno.AI.Decisions.Foundry`, not an official Microsoft.Extensions.AI API.
+- **Community provider:** `ElBruno.AI.Decisions.Foundry` connects System One to the experimental official Microsoft.Extensions.AI `IDecisionClient` abstraction.
 
 ### Resources
 

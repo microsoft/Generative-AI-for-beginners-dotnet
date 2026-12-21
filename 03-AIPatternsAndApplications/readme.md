@@ -86,7 +86,7 @@ All code samples for this lesson are located in the **[`samples/CoreSamples/`](.
 | **Local Models** | [AIToolkit-02-MEAI-Chat](../samples/CoreSamples/AIToolkit-02-MEAI-Chat/) | AI Toolkit with MEAI |
 | | [DockerModels-02-MEAI-Chat](../samples/CoreSamples/DockerModels-02-MEAI-Chat/) | Docker Model Runner with MEAI |
 | | [AIFoundryLocal-01-MEAI-Chat](../samples/CoreSamples/AIFoundryLocal-01-MEAI-Chat/) | Foundry Local with MEAI |
-| **Decision Models** | [Local decision model samples](../samples/CoreSamples/DECISION-MODEL-SAMPLES-README.md) | Typed text and image decisions with Foundry Local and Llama App |
+| **Decision Models** | [Decision model samples](../samples/CoreSamples/DECISION-MODEL-SAMPLES-README.md) | Experimental `IDecisionClient` for hosted routing and local text and image decisions |
 
 Each lesson document links directly to the relevant samples.
 

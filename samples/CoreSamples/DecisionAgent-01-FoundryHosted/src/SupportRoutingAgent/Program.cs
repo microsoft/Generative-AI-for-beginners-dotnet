@@ -7,8 +7,10 @@
 using Azure.AI.AgentServer.Core;
 using Azure.Core;
 using Azure.Identity;
+using ElBruno.AI.Decisions;
 using ElBruno.AI.Decisions.Foundry;
 using Microsoft.Agents.AI.Foundry.Hosting;
+using Microsoft.Extensions.AI;
 using SupportRouting;
 
 var builder = AgentHost.CreateBuilder(args);
@@ -27,7 +29,7 @@ TokenCredential credential = string.IsNullOrEmpty(
 
 using var logs = LoggerFactory.Create(logging => logging.AddConsole());
 using var http = new HttpClient(new DecisionTransport(logs.CreateLogger("NativeDecision")));
-using var decisions = new FoundryDecisionClient(http, new FoundryDecisionOptions
+using var foundry = new FoundryDecisionClient(http, new FoundryDecisionOptions
 {
     Endpoint = new Uri(endpoint),
     Model = deployment,
@@ -35,6 +37,8 @@ using var decisions = new FoundryDecisionClient(http, new FoundryDecisionOptions
     Timeout = TimeSpan.FromSeconds(45)
 });
 
+using Microsoft.Extensions.AI.IDecisionClient decisions = foundry.AsIDecisionClient(
+    new DecisionClientMetadata("microsoft-foundry", new Uri(endpoint), deployment));
 builder.Services.AddFoundryResponses(new SupportRoutingAgent(decisions));
 builder.RegisterProtocol("responses", endpoints => endpoints.MapFoundryResponses());
 
